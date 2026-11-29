@@ -24,3 +24,9 @@
 /backups/
 *.db-wal
 *.db-shm
+
+# Backups locais do banco de dados
+/talhion_backup*.db
+/talhion_antes*.db
+
+/gitignore

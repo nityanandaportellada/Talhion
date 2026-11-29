@@ -1,533 +1,167 @@
-# Talhion v0.2
+# Talhion v0.7.1
 
-## Sobre o Projeto
+## Sobre o projeto
 
-O **Talhion** é um sistema de gestão agrícola desenvolvido em C++, com o objetivo de auxiliar no gerenciamento e monitoramento das principais informações relacionadas a uma propriedade agrícola.
+O **Talhion** é um sistema de gestão agrícola voltado ao cadastro e monitoramento de talhões, produções, pragas, ocorrências e condições climáticas. O sistema reúne informações para acompanhamento de riscos, alertas, históricos e relatórios da propriedade.
 
-O sistema permite cadastrar talhões, registrar pragas e suas ocorrências, armazenar informações climáticas, analisar níveis de risco, consultar históricos, gerar alertas, emitir relatórios e visualizar graficamente os talhões da propriedade.
+A aplicação possui uma interface web em React e TypeScript, uma API REST em C++17 e um banco de dados SQLite. A interface de terminal permanece no código-fonte como componente opcional, dependente da biblioteca Raylib.
 
-Os dados principais do sistema são armazenados em um banco de dados **SQLite**. O projeto também utiliza arquivos **CSV** e **TXT** para exportação, leitura e geração de relatórios.
+## Funcionalidades
 
-A visualização gráfica da propriedade é realizada utilizando a biblioteca **Raylib**.
+- Autenticação, configuração do primeiro administrador e gerenciamento de usuários.
+- Dashboard com indicadores, evolução de riscos e alertas recentes.
+- Cadastro e gerenciamento de talhões, produções, pragas e ocorrências.
+- Consulta de registros climáticos e previsão meteorológica via Open-Meteo.
+- Classificação de riscos, alertas e histórico de eventos.
+- Relatórios de produção, clima e pragas, com exportação em CSV e TXT.
+- Configuração da propriedade, localização e parâmetros do sistema.
 
-A partir da versão 0.2, o projeto também passa a possuir uma camada de serviços independente da interface de terminal, preparando a arquitetura para a implementação futura de um front-end.
+## Tecnologias
 
----
+| Componente | Tecnologia |
+| --- | --- |
+| Backend | C++17, cpp-httplib 0.18.1, nlohmann/json 3.12.0 |
+| Banco de dados | SQLite3 |
+| Frontend | React, TypeScript, Vite |
+| Compilação | CMake, G++, MinGW Makefiles, MSYS2 UCRT64 |
+| Interface de terminal (opcional) | Raylib |
+| Meteorologia | Open-Meteo |
 
-## Versão
+A versão do backend é **0.7.1**. O manifesto do frontend (`frontend/package.json`) identifica a versão **0.6.1**.
 
-**Versão atual:** 0.2
+## Requisitos para execução no Windows
 
-A versão 0.2 do Talhion introduz uma nova camada de serviços responsável por separar progressivamente as regras de negócio e o acesso ao banco de dados da interface utilizada pelo usuário.
+- MSYS2 com ambiente UCRT64 e ferramentas de compilação instaladas.
+- CMake 3.20 ou superior, G++, MinGW Make e SQLite3 (biblioteca e cabeçalhos).
+- Git, utilizado pelo CMake para obter cpp-httplib e nlohmann/json na configuração inicial.
+- Node.js 24 LTS (recomendado), com npm. O Vite registrado no lockfile exige Node.js 20.19+ na série 20 ou 22.12+.
+- PowerShell e navegador web.
+- Conexão com a internet para obter dependências ainda não instaladas e consultar a previsão meteorológica.
 
-O sistema de terminal existente continua disponível e funcional, preservando as funcionalidades desenvolvidas anteriormente.
+O inicializador reconhece a instalação padrão do MSYS2 em `C:\msys64\ucrt64\bin`. Para instalações em outro local, disponibilize as ferramentas e bibliotecas correspondentes no PATH antes de executá-lo.
 
-Nesta versão foram introduzidos modelos de transferência de dados, retornos padronizados de operações e serviços independentes de `printf()` e `scanf()` para os módulos de:
+### Preparação do MSYS2
 
-- Talhões;
-- Pragas;
-- Ocorrências de pragas;
-- Clima;
-- Classificação de risco.
+Caso as ferramentas ainda não estejam instaladas, abra o terminal **MSYS2 UCRT64** e execute:
 
-A nova arquitetura permite que futuras interfaces gráficas, aplicações desktop, APIs ou front-ends possam utilizar as funcionalidades do Talhion sem depender diretamente dos menus executados no terminal.
+```bash
+pacman -S --needed git mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-make mingw-w64-ucrt-x86_64-sqlite3
+```
 
-Os novos módulos introduzidos na versão 0.2 são:
+Instale também o Node.js com npm e mantenha o Git acessível no PATH do Windows, conforme necessário. A Raylib não é obrigatória para a aplicação web.
 
-- `modelos.h`;
-- `resultado.h`;
-- `talhoes_service.cpp`;
-- `talhoes_service.h`;
-- `pragas_service.cpp`;
-- `pragas_service.h`;
-- `clima_service.cpp`;
-- `clima_service.h`;
-- `risco_service.cpp`;
-- `risco_service.h`.
+## Inicialização automática
 
-O banco principal utilizado pelo sistema é:
+1. Mantenha `iniciar.bat` na raiz do projeto, ao lado do `CMakeLists.txt`.
+2. Execute `iniciar.bat` com dois cliques ou pelo terminal.
+3. O script verifica os requisitos, reutiliza a configuração existente do CMake e compila a API incrementalmente.
+4. As dependências do frontend são verificadas e, se ausentes ou se a verificação falhar, instaladas com `npm ci`.
+5. A API e o frontend são iniciados em janelas separadas. Após responderem às verificações HTTP, o navegador é aberto automaticamente.
+
+Endereço da aplicação: **http://127.0.0.1:5173**.
+
+A API utiliza **http://127.0.0.1:8080** e disponibiliza a rota de diagnóstico **http://127.0.0.1:8080/api/health**.
+
+### Reutilização da pasta build
+
+Se `build/CMakeCache.txt` existir, o inicializador utiliza a configuração existente, sem excluir ou recriar a pasta. O comando de compilação incremental atualiza somente o que o sistema de build considerar necessário. O próprio CMake pode regenerar seus arquivos quando a configuração do projeto mudar.
+
+Se a pasta `build` existir sem o cache, ela será configurada no mesmo local. Se não existir, o CMake a criará. Se um cache antigo estiver associado a outro caminho ou compilador, o script apresentará a falha de compilação, sem apagar a pasta automaticamente.
+
+### Encerramento
+
+Encerre os processos nas janelas da API e do frontend com `Ctrl+C` ou feche essas janelas. Fechar somente o navegador não encerra os servidores. Se as portas 8080 ou 5173 estiverem ocupadas, o inicializador interrompe a execução em vez de iniciar uma segunda instância.
+
+## Execução manual
+
+Na raiz do projeto, utilizando um terminal do Windows com as ferramentas UCRT64 no PATH, configure o CMake somente se a configuração ainda não existir:
+
+```bat
+cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_CXX_COMPILER=g++
+```
+
+Compile e execute a API:
+
+```bat
+cmake --build build --target talhion_api
+build\talhion_api.exe
+```
+
+Em outro terminal, na raiz do projeto, execute:
+
+```bat
+cd frontend
+npm ci
+npm run dev -- --strictPort
+```
+
+O comando `npm ci` é necessário quando as dependências não estiverem disponíveis ou precisarem ser reinstaladas. Abra `http://127.0.0.1:5173` no navegador.
+
+## Arquitetura
 
 ```text
-talhion.db
+Navegador
+    |
+Frontend React / TypeScript (Vite, porta 5173)
+    |
+API REST C++ (cpp-httplib, porta 8080)
+    |
+Camada de serviços e regras de negócio
+    |
+SQLite (talhion.db)
 ```
 
-O executável gerado é:
+A API é compilada a partir de `api_main.cpp` e `api_server.cpp`, utilizando a biblioteca interna `talhion_backend`. Os módulos de serviços concentram as operações dos respectivos domínios. A interface de terminal é compilada separadamente pelo CMake quando a Raylib está disponível.
 
-```text
-talhion.exe
-```
-
-O projeto utiliza C++17, SQLite e Raylib.
-
----
-
-## Objetivo
-
-O objetivo do Talhion é centralizar informações agrícolas e permitir o acompanhamento das condições dos talhões por meio do cruzamento de dados relacionados a:
-
-- Talhões;
-- Plantações;
-- Ocorrências de pragas;
-- Níveis de infestação;
-- Temperatura;
-- Umidade;
-- Histórico de registros;
-- Classificação de risco.
-
-A partir dessas informações, o sistema calcula o nível de risco de cada talhão e permite identificar áreas que necessitam de maior atenção.
-
----
-
-## Tecnologias Utilizadas
-
-O projeto utiliza:
-
-- C++17;
-- SQLite;
-- Biblioteca SQLite3;
-- Raylib;
-- G++;
-- CMake;
-- Visual Studio Code;
-- MSYS2 UCRT64;
-- Arquivos CSV;
-- Arquivos TXT.
-
----
-
-## Arquitetura do Sistema
-
-O Talhion utiliza uma arquitetura modular, onde diferentes responsabilidades são separadas em arquivos específicos.
-
-A arquitetura geral do sistema pode ser representada da seguinte forma:
-
-```text
-Usuário
-   |
-   v
-Interface de Terminal
-   |
-   v
-Camada de Serviços
-   |
-   v
-Regras de Negócio
-   |
-   v
-SQLite
-```
-
-Além da interface de terminal atual, a camada de serviços foi criada para permitir que, futuramente, uma nova interface possa utilizar diretamente as funcionalidades do sistema.
-
-A estrutura futura poderá seguir o modelo:
-
-```text
-              TALHION
-
-          Front-end futuro
-                 |
-                 v
-        Camada de Serviços
-                 |
-                 v
-        Regras de Negócio
-                 |
-                 v
-              SQLite
-```
-
-A principal vantagem dessa estrutura é evitar que as regras do sistema dependam diretamente de funções de terminal como:
-
-```cpp
-printf()
-scanf()
-```
-
-Dessa forma, o mesmo núcleo do Talhion poderá ser utilizado por diferentes interfaces.
-
----
-
-## Camada de Serviços
-
-A partir da versão 0.2, o Talhion possui uma camada de serviços responsável por receber dados, realizar validações, executar operações no banco de dados e retornar resultados para a interface.
-
-Os serviços não utilizam diretamente comandos de entrada e saída do terminal.
-
-As operações retornam uma estrutura padronizada:
-
-```cpp
-struct ResultadoOperacao {
-    bool sucesso;
-    std::string mensagem;
-};
-```
-
-Isso permite que uma interface utilize:
-
-```cpp
-resultado.sucesso
-```
-
-para verificar se uma operação foi concluída corretamente e:
-
-```cpp
-resultado.mensagem
-```
-
-para apresentar informações ao usuário.
-
----
-
-## Modelos de Dados
-
-O arquivo:
-
-```text
-modelos.h
-```
-
-possui estruturas utilizadas para transportar os dados entre interfaces e serviços.
-
-Os principais modelos são:
-
-```text
-TalhaoDTO
-PragaDTO
-OcorrenciaPragaDTO
-RegistroClimaDTO
-RiscoTalhaoDTO
-```
-
-Essas estruturas utilizam tipos do C++, como:
-
-```cpp
-std::string
-```
-
-permitindo reduzir a dependência de arrays de caracteres utilizados anteriormente em C.
-
----
-
-## Estrutura do Projeto
-
-A estrutura principal do projeto é:
+## Estrutura principal
 
 ```text
 Talhion/
-|
-|-- main.cpp
-|
-|-- banco.cpp
-|-- banco.h
-|
-|-- menu.cpp
-|-- menu.h
-|
-|-- talhoes.cpp
-|-- talhoes.h
-|
-|-- pragas.cpp
-|-- pragas.h
-|
-|-- clima.cpp
-|-- clima.h
-|
-|-- risco.cpp
-|-- risco.h
-|
-|-- alertas.cpp
-|-- alertas.h
-|
-|-- historico.cpp
-|-- historico.h
-|
-|-- relatorios.cpp
-|-- relatorios.h
-|
-|-- visualizacao.cpp
-|-- visualizacao.h
-|
-|-- modelos.h
-|-- resultado.h
-|
-|-- talhoes_service.cpp
-|-- talhoes_service.h
-|
-|-- pragas_service.cpp
-|-- pragas_service.h
-|
-|-- clima_service.cpp
-|-- clima_service.h
-|
-|-- risco_service.cpp
-|-- risco_service.h
-|
-|-- talhion.db
-|
-|-- talhoes.csv
-|-- clima.csv
-|-- pragas.csv
-|-- ocorrencias_pragas.csv
-|-- relatorio_fazenda.txt
-|
-|-- CMakeLists.txt
+|-- iniciar.bat
 |-- README.md
-|
-`-- .vscode/
-    |-- tasks.json
-    |-- launch.json
-    `-- c_cpp_properties.json
+|-- .gitignore
+|-- CMakeLists.txt
+|-- api_main.cpp
+|-- api_server.cpp / api_server.h
+|-- api_config.h
+|-- database_migrations.cpp / database_migrations.h
+|-- modelos.h / resultado.h
+|-- *_service.cpp / *_service.h
+|-- main.cpp e módulos da interface de terminal
+|-- talhion.db
+|-- arquivos CSV e TXT
+|-- build/                     (gerada pelo CMake)
+`-- frontend/
+    |-- package.json
+    |-- package-lock.json
+    |-- .env.example
+    |-- vite.config.ts
+    `-- src/
+        |-- api/
+        |-- components/
+        |-- pages/
+        |-- styles/
+        `-- utils/
 ```
 
----
+## Banco de dados e primeiro acesso
 
-## main.cpp
+A API utiliza `talhion.db`, localizado na raiz do projeto, e executa as migrações necessárias ao iniciar. Entre as tabelas estão `talhoes`, `pragas`, `ocorrencias_pragas`, `clima`, `usuarios`, `sessoes`, `producoes`, `configuracoes`, `alertas_persistidos`, `eventos_historico` e `schema_version`.
 
-O arquivo `main.cpp` representa o ponto inicial de execução do Talhion.
+Quando não houver administrador configurado, a interface permite cadastrar o primeiro usuário, com senha de pelo menos oito caracteres. Se já houver usuários, utilize as credenciais existentes. A inicialização não exclui nem substitui o banco de dados existente.
 
-Ele é responsável por:
+## Configuração da API
 
-- Abrir o banco de dados;
-- Inicializar as tabelas;
-- Exibir o menu principal;
-- Direcionar o usuário para os módulos do sistema;
-- Encerrar corretamente a conexão com o banco de dados.
+O endereço padrão da API é definido em `api_config.h`. O frontend utiliza `VITE_API_URL`, quando configurada, ou o endereço padrão `http://127.0.0.1:8080`. O arquivo `frontend/.env.example` demonstra essa configuração.
 
-Na versão 0.2, o menu principal identifica o sistema como:
+## Controle de versão
 
-```text
-TALHION v0.2
+A pasta `build/` contém os resultados e arquivos intermediários da compilação. A regra `/build/` no `.gitignore` impede a inclusão de novos arquivos dessa pasta no Git.
+
+Se arquivos da pasta já estiverem rastreados pelo Git, execute uma única vez na raiz do repositório:
+
+```bash
+git rm -r --cached --ignore-unmatch -- build/
 ```
 
----
-
-## banco.cpp / banco.h
-
-Esses arquivos são responsáveis pela conexão e inicialização do banco de dados.
-
-O banco utilizado pelo sistema é:
-
-```text
-talhion.db
-```
-
-As principais tabelas são:
-
-- `talhoes`;
-- `pragas`;
-- `ocorrencias_pragas`;
-- `clima`.
-
-Também são configuradas chaves estrangeiras utilizadas para manter os relacionamentos entre os registros.
-
----
-
-## menu.cpp / menu.h
-
-Responsáveis pelos menus utilizados na interface de terminal.
-
-Os menus permitem acessar as funcionalidades de:
-
-- Talhões;
-- Pragas e ocorrências;
-- Clima;
-- Classificação de risco;
-- Relatórios;
-- Histórico;
-- Alertas;
-- Visualização da propriedade.
-
-O terminal será mantido durante a evolução da aplicação para permitir que o sistema continue funcional enquanto o novo front-end é desenvolvido.
-
----
-
-## talhoes.cpp / talhoes.h
-
-Responsáveis pelo gerenciamento dos talhões utilizando a interface tradicional do sistema.
-
-Permitem:
-
-- Cadastrar talhão;
-- Listar talhões;
-- Buscar talhão;
-- Editar talhão;
-- Excluir talhão.
-
-Cada talhão possui:
-
-- Código;
-- Nome;
-- Área;
-- Tipo de plantação;
-- Localização.
-
-O sistema também realiza validações para evitar códigos duplicados e áreas inválidas.
-
----
-
-## talhoes_service.cpp / talhoes_service.h
-
-Responsáveis pelas operações de talhões independentes da interface de terminal.
-
-As principais funções disponíveis são:
-
-```cpp
-servicoCadastrarTalhao()
-servicoEditarTalhao()
-servicoExcluirTalhao()
-servicoBuscarTalhao()
-servicoListarTalhoes()
-```
-
-Essas funções recebem os dados diretamente por parâmetros e estruturas C++, sem utilizar `scanf()`.
-
-Exemplo:
-
-```cpp
-TalhaoDTO talhao;
-
-talhao.codigo = 1;
-talhao.nome = "Talhao Norte";
-talhao.area = 25.5;
-talhao.plantacao = "Soja";
-talhao.localizacao = "Setor Norte";
-
-ResultadoOperacao resultado =
-    servicoCadastrarTalhao(
-        db,
-        talhao
-    );
-```
-
----
-
-## pragas.cpp / pragas.h
-
-Responsáveis pelo gerenciamento das pragas e suas ocorrências por meio da interface de terminal.
-
-Permitem:
-
-- Cadastrar pragas;
-- Listar pragas;
-- Buscar pragas;
-- Editar pragas;
-- Excluir pragas;
-- Registrar ocorrências;
-- Listar ocorrências;
-- Editar ocorrências;
-- Excluir ocorrências.
-
-Cada praga possui um nível de risco entre 1 e 4.
-
-As ocorrências registram informações como:
-
-- Código;
-- Praga;
-- Talhão;
-- Nível de infestação;
-- Área afetada;
-- Data.
-
-Antes de registrar uma ocorrência, o sistema verifica se a praga e o talhão informados existem.
-
-A área afetada também é validada para impedir que seja maior que a área total do talhão.
-
----
-
-## pragas_service.cpp / pragas_service.h
-
-Responsáveis pelas operações de pragas e ocorrências sem dependência da interface de terminal.
-
-As principais funções são:
-
-```cpp
-servicoCadastrarPraga()
-servicoEditarPraga()
-servicoExcluirPraga()
-servicoBuscarPraga()
-servicoListarPragas()
-```
-
-Para ocorrências:
-
-```cpp
-servicoCadastrarOcorrencia()
-servicoEditarOcorrencia()
-servicoExcluirOcorrencia()
-servicoBuscarOcorrencia()
-servicoListarOcorrencias()
-```
-
-As validações de existência do talhão, existência da praga e área afetada são realizadas pela camada de serviços.
-
----
-
-## clima.cpp / clima.h
-
-Responsáveis pelo gerenciamento dos dados climáticos.
-
-Permitem:
-
-- Registrar dados climáticos;
-- Listar histórico climático;
-- Visualizar série climática de um talhão;
-- Editar registros climáticos;
-- Excluir registros climáticos.
-
-Os registros armazenam:
-
-- Talhão;
-- Temperatura;
-- Umidade;
-- Data;
-- Hora.
-
-O módulo também possui funções utilizadas no cálculo dos fatores de risco relacionados à temperatura e à umidade.
-
----
-
-## clima_service.cpp / clima_service.h
-
-Responsáveis pelas operações climáticas independentes da interface de terminal.
-
-As principais funções são:
-
-```cpp
-servicoRegistrarClima()
-servicoEditarClima()
-servicoExcluirClima()
-servicoBuscarClima()
-servicoListarClima()
-servicoListarClimaPorTalhao()
-```
-
-A camada valida:
-
-- Existência do talhão;
-- Temperatura;
-- Umidade;
-- Data;
-- Hora.
-
----
-
-## risco.cpp / risco.h
-
-Responsáveis pelo cálculo tradicional da classificação de risco dos talhões.
-
-O sistema considera três fatores:
-
-- Risco de temperatura;
-- Risco de umidade;
-- Risco de praga.
-
-O risco final é calculado através da multiplicação:
-
-```text
-Risco Final =
-Risco de Temperatura
-×
-Risco de Umidade
-×
-Risco de Praga
-```
+O comando remove os arquivos somente do índice do Git, preservando a pasta local. Registre a alteração no próximo commit. As demais regras existentes do `.gitignore` foram mantidas.

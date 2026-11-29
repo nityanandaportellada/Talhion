@@ -164,4 +164,47 @@ Se arquivos da pasta já estiverem rastreados pelo Git, execute uma única vez n
 git rm -r --cached --ignore-unmatch -- build/
 ```
 
-O comando remove os arquivos somente do índice do Git, preservando a pasta local. Registre a alteração no próximo commit. As demais regras existentes do `.gitignore` foram mantidas.
+O comando remove os arquivos somente do índice do Git, preservando a pasta local. Registre a alteração no próximo commit. As regras existentes foram mantidas e foram acrescentadas exclusões de dependências instaladas, artefatos do frontend, backups locais e arquivos auxiliares SQLite.
+
+## Atualização cumulativa — schema 10
+
+Esta atualização preserva os arquivos de geolocalização, produções e fotografias das versões anteriores. O banco local **não é substituído**. O schema 10 é aplicado automaticamente pela API. Encerre a API e o frontend, faça backup e extraia o ZIP de atualização na raiz do projeto. Execute `iniciar.bat`; não exclua `build`.
+
+```powershell
+& 'C:\msys64\ucrt64\bin\sqlite3.exe' '.\talhion.db' '.backup talhion_antes_schema10.db'
+if ($LASTEXITCODE -ne 0) { throw 'Falha no backup; interrompa a atualização.' }
+Expand-Archive -LiteralPath "$env:USERPROFILE\Downloads\Talhion_evolucao_schema10.zip" -DestinationPath . -Force
+.\iniciar.bat
+```
+
+Ao iniciar, a API cria/verifica uma cópia diária em `backups/` antes de migrar. Não apague o backup anterior até verificar o funcionamento. O backup externo acima deve ser realizado mesmo se já houver um backup diário. Para restaurar, encerre todos os processos, preserve uma cópia do banco atual e dos arquivos WAL/SHM correspondentes, e restaure uma cópia íntegra em um diretório separado antes de substituir o banco de trabalho.
+
+### Novas áreas
+
+No menu **Gestão agrícola**, os cadastros e consultas são organizados por módulo: culturas, cultivares, safras, detalhes das produções, fichas fitossanitárias, vínculos cultura–praga, monitoramento, tratamentos, evidências fotográficas geolocalizadas, caderno de campo, irrigação, análises de solo, insumos, movimentos de estoque, colheitas, financeiro, máquinas, manutenções, limites geográficos, perfis de risco, sensores, NDVI, históricos, alertas, indicadores e auditoria (administrador). Os formulários utilizam as referências existentes e restrições do SQLite. Os cadastros de produção selecionam culturas do catálogo; grafias preexistentes `cafe` e `Cafe` passam a `Café`. Datas de plantio/colheita ausentes continuam sem preenchimento; datas legadas DD/MM/AAAA de produções e ocorrências são migradas para ISO. As somas de áreas de produções **em andamento** não podem ultrapassar a área do talhão. O saldo agregado de insumo não pode ficar negativo. Não há controle temporal de saldo por lote.
+
+### Clima, risco e notificações
+
+O processo local da API consulta o clima a cada 15 minutos enquanto estiver aberto. As estimativas atuais do Open-Meteo (`clima_amostras`) são separadas das previsões futuras (`clima_previsoes`); não são medições de estação meteorológica. `emitido_em` guarda a referência temporal `current.time` recebida do modelo, não o horário oficial de emissão de uma rodada meteorológica. Não há preenchimento retroativo fictício. O Dashboard apresenta o maior índice disponível, cobertura, áreas, lista de talhões prioritários e colheitas previstas. Risco genérico sem ocorrência ou sem previsão fica indisponível. O índice genérico mantém o modelo anterior para compatibilidade. Alertas de clima são agrupados por coordenada exata e data; avisos de risco genérico são emitidos a partir de 60%, para reduzir ruído. Alertas legados climáticos/de risco são arquivados (expirados), não apagados; novos alertas têm estados novo, visualizado, em tratamento, resolvido e expirado. Alertas de pragas existentes permanecem. O painel de acompanhamento fica em Gestão agrícola.
+
+O índice agronômico experimental separado usa os pesos propostos (25% infestação, 25% clima, 20% suscetibilidade, 15% histórico, 10% fase e 5% risco residual). Para calcular: vincule a cultura à praga, informe a fase da produção e cadastre um perfil com fonte técnica; registre monitoramentos e indique se houve controle. Se houve controle, registre eficácia observada em uma reavaliação associada à produção e à praga. Se não houve controle, o componente residual usa 100 como ausência de redução por controle. O clima considera três condições configuradas (temperatura média, umidade máxima e chuva). Sem parâmetros ou dados, o sistema não calcula o índice experimental. Os pesos e critérios NÃO são validados agronomicamente e não constituem probabilidade de infestação ou prescrição de tratamento. O módulo não substitui o modelo genérico do Dashboard.
+
+### Geografia e agricultura de precisão
+
+O mapa esquemático local apresenta pontos, polígonos, zoom e cores de risco; o link externo abre a localização no OpenStreetMap. Aceita GeoJSON Polygon ou Feature com Polygon e KML de um único polígono sem buracos. Calcula área esférica aproximada, sem alterar a área cadastrada do talhão. Não há mapa-base integrado ou delimitação desenhada diretamente no mapa. NDVI é calculado a partir de reflectâncias vermelho/NIR importadas e documentadas; não busca automaticamente cenas Sentinel-2. Sensores podem enviar registros pela rota autenticada `POST /api/agro/sensores` com `talhao_id`, `instante`, `sensor`, `variavel`, `valor`, `unidade`, `origem`; não inclui provisionamento de dispositivos ou protocolo MQTT. A identificação de pragas por IA, obtenção automática de imagens de satélite e integração física com sensores continuam pendentes.
+
+### Segurança e Git
+
+A sessão expira após 24 horas; alterações de senha, perfil ou estado ativo revogam as sessões do usuário. Perfis ADMIN, PRODUTOR, AGRONOMO e OPERADOR estão disponíveis. O operador pode registrar ocorrências e atividades de campo, monitoramento, tratamento, irrigação, evidências e sensores; o gerenciamento de usuários e as configurações permanecem restritos ao administrador. As permissões de leitura ainda não separam propriedades nem restringem integralmente dados financeiros. A auditoria registra operações de escrita HTTP bem-sucedidas com usuário, método, rota e horário, sem registrar corpo ou senha; não é uma trilha de diferenças campo a campo nem inclui alterações feitas diretamente pelo SQLite.
+
+Por decisão do projeto, **`talhion.db` continua rastreável no Git**. `.gitignore` exclui `build`, `node_modules`, `dist`, backups locais e arquivos auxiliares WAL/SHM. Antes de versionar o banco, encerre a API e execute `PRAGMA wal_checkpoint(TRUNCATE);` com o SQLite. O arquivo de banco pode conter hashes de senha, sessões e dados da propriedade: mantenha o acesso ao repositório restrito e não exponha dados reais publicamente. Não foi feita limpeza do histórico Git nem alteração de credenciais.
+
+### Validação e limitações desta entrega
+
+- Testes de migração em cópias dos schemas 7 e 9, reexecução sem duplicação, integridade, áreas, estoque, datas, sessão e consulta de relatórios.
+- Teste do risco, Dashboard e agrupamento de alertas com meteorologia simulada (sem acesso externo).
+- Verificação de tipos TypeScript com compilador global e sintaxe dos serviços C++ que não dependem de bibliotecas externas.
+- Não foram executados o build completo do frontend, a compilação integrada da API (cpp-httplib/nlohmann indisponíveis no ambiente), o teste real no Windows, nem chamadas reais ao Open-Meteo/Nominatim. O download das fotografias antigas continua dependente do script `importar_fotos_pragas.py` já entregue.
+- O novo CRUD e a integração dos mapas, fotos, índices detalhados e dispositivos devem passar por homologação integrada. Os limites da listagem genérica são 10.000 registros, sem paginação nesta entrega.
+
+Os testes C++ em `tests/` devem ser executados somente em cópias descartáveis do banco. O teste `test_schema10.cpp` escreve dados artificiais e altera uma credencial **na cópia de teste**; nunca use o banco de produção como argumento. `test_risco_notificacoes.cpp` utiliza banco em memória e previsões simuladas.

@@ -1,6 +1,7 @@
 //Modulo responsavel pela geracao de relatorios, resumos e arquivos sem utilizar funcoes de entrada ou saida da interface
 
 #include "relatorios_service.h"
+#include "datas_agricolas.h"
 #include "talhoes_service.h"
 #include "pragas_service.h"
 #include "clima_service.h"
@@ -27,7 +28,7 @@ ResultadoOperacao servicoRelatorioClima(
         "c.hora, "
         "c.temperatura, "
         "c.umidade "
-        "FROM clima c "
+        "FROM clima_relatorio c "
         "INNER JOIN talhoes t "
         "ON c.codigo_talhao = t.codigo "
         "ORDER BY "
@@ -146,18 +147,16 @@ ResultadoOperacao servicoRelatorioPragasClima(
         "INNER JOIN talhoes t "
         "ON o.codigo_talhao = t.codigo "
 
-        "LEFT JOIN clima c "
+        "LEFT JOIN clima_relatorio c "
         "ON c.id = ("
-            "SELECT MAX(c2.id) "
-            "FROM clima c2 "
+            "SELECT c2.id "
+            "FROM clima_relatorio c2 "
             "WHERE c2.codigo_talhao = o.codigo_talhao "
-            "AND c2.data = o.data"
+            "AND c2.data = substr(o.data,9,2)||'/'||substr(o.data,6,2)||'/'||substr(o.data,1,4) ORDER BY c2.hora DESC,c2.id ASC LIMIT 1"
         ") "
 
         "ORDER BY "
-        "substr(o.data, 7, 4) || '-' || "
-        "substr(o.data, 4, 2) || '-' || "
-        "substr(o.data, 1, 2);";
+        "o.data;";
 
     if (
         sqlite3_prepare_v2(
@@ -284,6 +283,10 @@ ResultadoOperacao servicoResumoPeriodo(
     ResumoPeriodoDTO &resumo
 )
 {
+    auto inicioIso=dataIso(dataInicial),fimIso=dataIso(dataFinal);
+    if(inicioIso.empty()||fimIso.empty()||inicioIso>fimIso)return {false,"Periodo invalido."};
+    auto br=[](const std::string&d){return d.substr(8,2)+"/"+d.substr(5,2)+"/"+d.substr(0,4);};
+    const auto inicioBr=br(inicioIso),fimBr=br(fimIso);
     sqlite3_stmt *stmt = nullptr;
 
     const char *sql =
@@ -294,7 +297,7 @@ ResultadoOperacao servicoResumoPeriodo(
         "MAX(temperatura), "
         "MIN(temperatura) "
 
-        "FROM clima "
+        "FROM clima_relatorio "
 
         "WHERE "
 
@@ -339,7 +342,7 @@ ResultadoOperacao servicoResumoPeriodo(
         sqlite3_bind_text(
             stmt,
             i,
-            dataInicial.c_str(),
+            inicioBr.c_str(),
             -1,
             SQLITE_TRANSIENT
         );
@@ -354,7 +357,7 @@ ResultadoOperacao servicoResumoPeriodo(
         sqlite3_bind_text(
             stmt,
             i,
-            dataFinal.c_str(),
+            fimBr.c_str(),
             -1,
             SQLITE_TRANSIENT
         );

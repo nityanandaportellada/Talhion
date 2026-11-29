@@ -1,0 +1,12 @@
+#include "database_migrations.h"
+#include "risco_service.h"
+#include "meteorologia_service.h"
+#include "dashboard_service.h"
+#include "notificacoes_service.h"
+#include <cassert>
+#include <iostream>
+static int scalar(sqlite3*d,const char*q){sqlite3_stmt*s=nullptr;assert(sqlite3_prepare_v2(d,q,-1,&s,nullptr)==SQLITE_OK);assert(sqlite3_step(s)==SQLITE_ROW);int n=sqlite3_column_int(s,0);sqlite3_finalize(s);return n;}
+static void run(sqlite3*d,const char*q){char*e=nullptr;int rc=sqlite3_exec(d,q,nullptr,nullptr,&e);if(e){std::cerr<<e<<"\n";sqlite3_free(e);}assert(rc==SQLITE_OK);}
+ResultadoOperacao servicoObterPrevisaoTalhao(sqlite3*,int codigo,PrevisaoMeteorologicaDTO &p){if(codigo==3)return {false,"Sem dados"};p={};p.atualizadoEm="2099-11-01T12:00";p.temperaturaAtual=30;p.umidadeAtual=90;PrevisaoDiaDTO d;d.data="2099-11-01";d.temperaturaMinima=25;d.temperaturaMaxima=35;d.umidadeMinima=80;d.umidadeMaxima=95;d.precipitacao=25;d.probabilidadePrecipitacao=90;p.dias.push_back(d);return {true,"Teste"};}
+ResultadoOperacao servicoObterPrevisaoMeteorologica(sqlite3*d,PrevisaoMeteorologicaDTO&p){return servicoObterPrevisaoTalhao(d,1,p);}
+int main(){sqlite3*d=nullptr;assert(sqlite3_open(":memory:",&d)==SQLITE_OK);assert(aplicarMigracoes(d));run(d,"INSERT INTO talhoes(codigo,nome,area,plantacao,localizacao,latitude,longitude) VALUES(1,'A',10,'','',1,1),(2,'B',10,'','',1,1),(3,'C',10,'','',2,2)");run(d,"INSERT INTO pragas(codigo,nome,descricao,nivel_risco) VALUES(1,'X','',4)");run(d,"INSERT INTO ocorrencias_pragas(codigo,codigo_praga,codigo_talhao,nivel_infestacao,area_afetada,data) VALUES(1,1,1,4,1,'2026-11-01')");std::vector<RiscoTalhaoDTO> r;assert(servicoListarRiscos(d,r).sucesso);assert(r.size()==3);assert(r[0].disponivel);assert(!r[1].disponivel);assert(!r[2].disponivel);DashboardResumoDTO dr;assert(servicoDashboardResumo(d,dr).sucesso);assert(dr.talhoesTotal==3&&dr.talhoesSemRisco==2);assert(dr.riscoPercentual==r[0].percentual);assert(servicoSincronizarNotificacoes(d).sucesso);assert(scalar(d,"SELECT count(*) FROM alertas_persistidos WHERE tipo='CLIMA'")==1);assert(servicoSincronizarNotificacoes(d).sucesso);assert(scalar(d,"SELECT count(*) FROM alertas_persistidos WHERE tipo='CLIMA'")==1);int id=scalar(d,"SELECT id FROM alertas_persistidos WHERE tipo='CLIMA'");assert(servicoAlterarEstadoNotificacao(d,id,"RESOLVIDO").sucesso);std::vector<NotificacaoDTO>a;assert(servicoListarNotificacoes(d,a,false).sucesso);for(auto&x:a)assert(x.id!=id);std::cout<<"RISCO E ALERTAS: TESTES COM PREVISAO SIMULADA OK\n";sqlite3_close(d);}

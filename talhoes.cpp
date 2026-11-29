@@ -64,17 +64,14 @@ void cadastrarTalhao(sqlite3 *db)
 
     limparEntradaTalhao();
 
-    std::cout << "Plantacao: ";
-    std::getline(
-        std::cin,
-        talhao.plantacao
-    );
+    std::cout << "A plantacao e cadastrada no modulo Producoes.\n";
 
-    std::cout << "Localizacao: ";
-    std::getline(
-        std::cin,
-        talhao.localizacao
-    );
+    double lat, lon;
+    std::cout << "Latitude e longitude: ";
+    if (!(std::cin >> lat >> lon)) { limparEntradaTalhao(); return; }
+    limparEntradaTalhao();
+    talhao.latitude = lat;
+    talhao.longitude = lon;
 
     ResultadoOperacao resultado =
         servicoCadastrarTalhao(
@@ -261,19 +258,14 @@ void editarTalhao(sqlite3 *db)
 
     limparEntradaTalhao();
 
-    std::cout << "Nova plantacao: ";
+    std::cout << "A plantacao e alterada no modulo Producoes.\n";
 
-    std::getline(
-        std::cin,
-        talhao.plantacao
-    );
-
-    std::cout << "Nova localizacao: ";
-
-    std::getline(
-        std::cin,
-        talhao.localizacao
-    );
+    double lat, lon;
+    std::cout << "Nova latitude e longitude: ";
+    if (!(std::cin >> lat >> lon)) { limparEntradaTalhao(); return; }
+    limparEntradaTalhao();
+    talhao.latitude = lat;
+    talhao.longitude = lon;
 
     ResultadoOperacao resultado =
         servicoEditarTalhao(

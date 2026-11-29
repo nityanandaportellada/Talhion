@@ -1,0 +1,33 @@
+Ajustes incrementais apos feedback visual do usuario.
+
+Arquivos alterados:
+- frontend/src/pages/Dashboard.tsx
+- frontend/src/pages/Riscos.tsx
+- frontend/src/pages/Pragas.tsx
+- frontend/src/pages/Gestao.tsx
+- frontend/src/styles/app.css
+- risco_service.cpp
+
+Resumo:
+1. Dashboard
+   - Bloco 'Talhões prioritários' refeito para lista visual estruturada.
+   - 'Próximas colheitas' separado e com melhor hierarquia.
+   - KPI de talhões sem previsão renomeado.
+
+2. Risco
+   - Talhões sem ocorrências registradas deixam de aparecer como indisponíveis quando há clima disponível.
+   - O cálculo passa a usar linha de base fitossanitária e clima.
+   - Mantida observação explicando o critério.
+
+3. Pragas
+   - Ausência de foto agora fica visualmente clara e menos quebrada.
+   - Upload continua disponível no cadastro.
+
+4. Gestão agrícola
+   - Toolbar reorganizada.
+   - Botões padronizados.
+   - Formulário em painel mais legível.
+   - Ajustes responsivos para evitar sobreposição.
+
+Observação:
+- Não foi incluída nesta entrega uma foto real externa da 'Bicheira-da-raiz', pois o ambiente de trabalho não conseguiu baixar arquivos externos nesta sessão. A interface foi tratada para exibir a ausência de foto de forma adequada e o cadastro com upload continua funcional.

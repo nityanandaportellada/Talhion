@@ -1,0 +1,26 @@
+# Compilação e Binários
+*.exe
+*.o
+*.obj
+*.out
+
+# Pastas de configuração e cache do VS Code
+.vscode/
+.vs/
+
+# Arquivos temporários e logs
+*.log
+*.tmp
+
+# Arquivos compactados
+*.zip
+
+# Diretorio de compilacao do CMake na raiz
+/build/
+
+# Cache, backups locais e arquivos auxiliares SQLite (o .db continua versionado)
+/frontend/node_modules/
+/frontend/dist/
+/backups/
+*.db-wal
+*.db-shm

@@ -55,9 +55,7 @@ ResultadoOperacao servicoListarHistorico(
         "ON o.codigo_talhao = t.codigo "
         "ORDER BY "
         "o.codigo_talhao, "
-        "substr(o.data, 7, 4) || '-' || "
-        "substr(o.data, 4, 2) || '-' || "
-        "substr(o.data, 1, 2);";
+        "o.data;";
 
     if (
         sqlite3_prepare_v2(
@@ -184,9 +182,7 @@ ResultadoOperacao servicoHistoricoPorTalhao(
         "ON o.codigo_talhao = t.codigo "
         "WHERE o.codigo_talhao = ? "
         "ORDER BY "
-        "substr(o.data, 7, 4) || '-' || "
-        "substr(o.data, 4, 2) || '-' || "
-        "substr(o.data, 1, 2);";
+        "o.data;";
 
     if (
         sqlite3_prepare_v2(
@@ -309,16 +305,16 @@ ResultadoOperacao servicoEvolucaoTalhao(
         "MAX(p.nivel_risco), "
 
         "(SELECT c.temperatura "
-        "FROM clima c "
+        "FROM clima_relatorio c "
         "WHERE c.codigo_talhao = o.codigo_talhao "
-        "AND c.data = o.data "
+        "AND c.data = substr(o.data,9,2)||'/'||substr(o.data,6,2)||'/'||substr(o.data,1,4) "
         "ORDER BY c.id DESC "
         "LIMIT 1), "
 
         "(SELECT c.umidade "
-        "FROM clima c "
+        "FROM clima_relatorio c "
         "WHERE c.codigo_talhao = o.codigo_talhao "
-        "AND c.data = o.data "
+        "AND c.data = substr(o.data,9,2)||'/'||substr(o.data,6,2)||'/'||substr(o.data,1,4) "
         "ORDER BY c.id DESC "
         "LIMIT 1) "
 
@@ -332,9 +328,7 @@ ResultadoOperacao servicoEvolucaoTalhao(
         "GROUP BY o.data "
 
         "ORDER BY "
-        "substr(o.data, 7, 4) || '-' || "
-        "substr(o.data, 4, 2) || '-' || "
-        "substr(o.data, 1, 2);";
+        "o.data;";
 
     if (
         sqlite3_prepare_v2(

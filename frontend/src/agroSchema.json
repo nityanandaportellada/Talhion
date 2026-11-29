@@ -1,0 +1,1174 @@
+[
+  {
+    "key": "culturas",
+    "label": "Culturas",
+    "fields": [
+      {
+        "key": "nome",
+        "label": "Nome",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "descricao",
+        "label": "Descrição",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "cultivares",
+    "label": "Cultivares",
+    "fields": [
+      {
+        "key": "cultura_id",
+        "label": "Cultura",
+        "type": "ref",
+        "required": true,
+        "ref": "culturas"
+      },
+      {
+        "key": "nome",
+        "label": "Cultivar",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "descricao",
+        "label": "Descrição",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "safras",
+    "label": "Safras",
+    "fields": [
+      {
+        "key": "nome",
+        "label": "Safra",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "inicio",
+        "label": "Início",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "fim",
+        "label": "Fim",
+        "type": "date",
+        "required": true
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "producao_detalhes",
+    "label": "Detalhes da produção",
+    "fields": [
+      {
+        "key": "producao_id",
+        "label": "Produção",
+        "type": "ref",
+        "required": true,
+        "ref": "producoes"
+      },
+      {
+        "key": "cultivar_id",
+        "label": "Cultivar",
+        "type": "ref",
+        "required": false,
+        "ref": "cultivares"
+      },
+      {
+        "key": "safra_id",
+        "label": "Safra",
+        "type": "ref",
+        "required": false,
+        "ref": "safras"
+      },
+      {
+        "key": "sistema",
+        "label": "Sistema de cultivo",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "fase",
+        "label": "Estágio fenológico",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "produtividade_prevista",
+        "label": "Produtividade prevista (kg/ha)",
+        "type": "number",
+        "required": false,
+        "min": 0
+      },
+      {
+        "key": "produtividade_real",
+        "label": "Produtividade realizada (kg/ha)",
+        "type": "number",
+        "required": false,
+        "min": 0
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "praga_detalhes",
+    "label": "Ficha fitossanitária",
+    "fields": [
+      {
+        "key": "praga_id",
+        "label": "Praga",
+        "type": "ref",
+        "required": true,
+        "ref": "pragas"
+      },
+      {
+        "key": "nome_cientifico",
+        "label": "Nome científico",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "categoria",
+        "label": "Categoria",
+        "type": "select",
+        "required": true,
+        "options": [
+          "INSETO",
+          "ACARO",
+          "FUNGO",
+          "BACTERIA",
+          "VIRUS",
+          "NEMATOIDE",
+          "PLANTA_DANINHA",
+          "MOLUSCO",
+          "OUTRO"
+        ]
+      },
+      {
+        "key": "sintomas",
+        "label": "Sintomas",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "monitoramento",
+        "label": "Método de monitoramento",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "condicoes",
+        "label": "Condições favoráveis",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "manejo",
+        "label": "Manejo integrado",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "fonte",
+        "label": "Fonte técnica",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "cultura_praga",
+    "label": "Culturas hospedeiras",
+    "fields": [
+      {
+        "key": "cultura_id",
+        "label": "Cultura",
+        "type": "ref",
+        "required": true,
+        "ref": "culturas"
+      },
+      {
+        "key": "praga_id",
+        "label": "Praga",
+        "type": "ref",
+        "required": true,
+        "ref": "pragas"
+      },
+      {
+        "key": "fonte",
+        "label": "Referência técnica",
+        "type": "textarea",
+        "required": true
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "monitoramentos",
+    "label": "Monitoramento de campo",
+    "fields": [
+      {
+        "key": "producao_id",
+        "label": "Produção",
+        "type": "ref",
+        "required": true,
+        "ref": "producoes"
+      },
+      {
+        "key": "praga_id",
+        "label": "Praga",
+        "type": "ref",
+        "required": true,
+        "ref": "pragas"
+      },
+      {
+        "key": "data",
+        "label": "Data",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "infestacao",
+        "label": "Infestação observada (%)",
+        "type": "number",
+        "required": true,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "metodo",
+        "label": "Método de amostragem",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "controle",
+        "label": "Controle realizado",
+        "type": "select",
+        "required": true,
+        "options": [
+          "NAO_INFORMADO",
+          "NAO_REALIZADO",
+          "REALIZADO"
+        ]
+      },
+      {
+        "key": "observacao",
+        "label": "Observação",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "tratamentos",
+    "label": "Tratamentos",
+    "fields": [
+      {
+        "key": "ocorrencia_id",
+        "label": "Ocorrência",
+        "type": "ref",
+        "required": true,
+        "ref": "ocorrencias_pragas"
+      },
+      {
+        "key": "data",
+        "label": "Data",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "etapa",
+        "label": "Etapa",
+        "type": "select",
+        "required": true,
+        "options": [
+          "AVALIACAO",
+          "PLANEJAMENTO",
+          "EXECUCAO",
+          "REAVALIACAO",
+          "ENCERRAMENTO"
+        ]
+      },
+      {
+        "key": "responsavel",
+        "label": "Responsável",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "descricao",
+        "label": "Descrição",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "eficacia",
+        "label": "Eficácia observada (%)",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "caderno_campo",
+    "label": "Caderno de campo",
+    "fields": [
+      {
+        "key": "producao_id",
+        "label": "Produção",
+        "type": "ref",
+        "required": true,
+        "ref": "producoes"
+      },
+      {
+        "key": "data",
+        "label": "Data",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "atividade",
+        "label": "Atividade",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "responsavel",
+        "label": "Responsável",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "observacao",
+        "label": "Observação",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "irrigacoes",
+    "label": "Irrigação",
+    "fields": [
+      {
+        "key": "producao_id",
+        "label": "Produção",
+        "type": "ref",
+        "required": true,
+        "ref": "producoes"
+      },
+      {
+        "key": "data",
+        "label": "Data",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "lamina_mm",
+        "label": "Lâmina (mm)",
+        "type": "number",
+        "required": true,
+        "min": 0
+      },
+      {
+        "key": "observacao",
+        "label": "Observação",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "analises_solo",
+    "label": "Análises de solo",
+    "fields": [
+      {
+        "key": "talhao_id",
+        "label": "Talhão",
+        "type": "ref",
+        "required": true,
+        "ref": "talhoes"
+      },
+      {
+        "key": "data",
+        "label": "Data",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "ph",
+        "label": "pH",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": 14
+      },
+      {
+        "key": "laboratorio",
+        "label": "Laboratório",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "resultado",
+        "label": "Resultados",
+        "type": "textarea",
+        "required": true
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "insumos",
+    "label": "Insumos",
+    "fields": [
+      {
+        "key": "nome",
+        "label": "Nome",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "unidade",
+        "label": "Unidade",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "descricao",
+        "label": "Descrição",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "movimentos_insumos",
+    "label": "Movimentos de insumos",
+    "fields": [
+      {
+        "key": "insumo_id",
+        "label": "Insumo",
+        "type": "ref",
+        "required": true,
+        "ref": "insumos"
+      },
+      {
+        "key": "producao_id",
+        "label": "Produção",
+        "type": "ref",
+        "required": false,
+        "ref": "producoes"
+      },
+      {
+        "key": "data",
+        "label": "Data",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "tipo",
+        "label": "Tipo",
+        "type": "select",
+        "required": true,
+        "options": [
+          "ENTRADA",
+          "SAIDA"
+        ]
+      },
+      {
+        "key": "quantidade",
+        "label": "Quantidade",
+        "type": "number",
+        "required": true,
+        "min": 1e-06
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "colheitas",
+    "label": "Colheitas",
+    "fields": [
+      {
+        "key": "producao_id",
+        "label": "Produção",
+        "type": "ref",
+        "required": true,
+        "ref": "producoes"
+      },
+      {
+        "key": "data",
+        "label": "Data",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "quantidade_kg",
+        "label": "Quantidade (kg)",
+        "type": "number",
+        "required": true,
+        "min": 1e-06
+      },
+      {
+        "key": "observacao",
+        "label": "Observação",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "financeiro",
+    "label": "Financeiro",
+    "fields": [
+      {
+        "key": "producao_id",
+        "label": "Produção",
+        "type": "ref",
+        "required": false,
+        "ref": "producoes"
+      },
+      {
+        "key": "data",
+        "label": "Data",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "tipo",
+        "label": "Tipo",
+        "type": "select",
+        "required": true,
+        "options": [
+          "RECEITA",
+          "DESPESA"
+        ]
+      },
+      {
+        "key": "valor",
+        "label": "Valor (R$)",
+        "type": "number",
+        "required": true,
+        "min": 0.01
+      },
+      {
+        "key": "descricao",
+        "label": "Descrição",
+        "type": "textarea",
+        "required": true
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "maquinas",
+    "label": "Máquinas",
+    "fields": [
+      {
+        "key": "nome",
+        "label": "Nome",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "identificacao",
+        "label": "Identificação",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "observacao",
+        "label": "Observação",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "manutencoes",
+    "label": "Manutenções",
+    "fields": [
+      {
+        "key": "maquina_id",
+        "label": "Máquina",
+        "type": "ref",
+        "required": true,
+        "ref": "maquinas"
+      },
+      {
+        "key": "data",
+        "label": "Data",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "descricao",
+        "label": "Descrição",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "custo",
+        "label": "Custo (R$)",
+        "type": "number",
+        "required": false,
+        "min": 0
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "talhao_geometria",
+    "label": "Limites geográficos",
+    "fields": [
+      {
+        "key": "talhao_id",
+        "label": "Talhão",
+        "type": "ref",
+        "required": true,
+        "ref": "talhoes"
+      },
+      {
+        "key": "geojson",
+        "label": "GeoJSON/KML (polígono)",
+        "type": "geo",
+        "required": true
+      },
+      {
+        "key": "area_ha",
+        "label": "Área calculada (ha)",
+        "type": "number",
+        "required": false,
+        "min": 0
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "clima_amostras",
+    "label": "Histórico climático — estimativas",
+    "fields": [
+      {
+        "key": "codigo_talhao",
+        "label": "Talhão",
+        "type": "ref",
+        "required": true,
+        "ref": "talhoes"
+      },
+      {
+        "key": "instante",
+        "label": "Instante do modelo",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "temperatura",
+        "label": "Temperatura °C",
+        "type": "number",
+        "required": true,
+        "min": 0
+      },
+      {
+        "key": "umidade",
+        "label": "Umidade %",
+        "type": "number",
+        "required": true,
+        "min": 0
+      },
+      {
+        "key": "precipitacao",
+        "label": "Chuva mm",
+        "type": "number",
+        "required": true,
+        "min": 0
+      },
+      {
+        "key": "vento",
+        "label": "Vento km/h",
+        "type": "number",
+        "required": true,
+        "min": 0
+      },
+      {
+        "key": "origem",
+        "label": "Origem",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "readonly": true,
+    "admin": false
+  },
+  {
+    "key": "clima_previsoes",
+    "label": "Previsões arquivadas",
+    "fields": [
+      {
+        "key": "codigo_talhao",
+        "label": "Talhão",
+        "type": "ref",
+        "required": true,
+        "ref": "talhoes"
+      },
+      {
+        "key": "emitido_em",
+        "label": "Emissão",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "data",
+        "label": "Data",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "temp_min",
+        "label": "Temperatura mínima",
+        "type": "number",
+        "required": true,
+        "min": 0
+      },
+      {
+        "key": "temp_max",
+        "label": "Temperatura máxima",
+        "type": "number",
+        "required": true,
+        "min": 0
+      },
+      {
+        "key": "umid_min",
+        "label": "Umidade mínima",
+        "type": "number",
+        "required": true,
+        "min": 0
+      },
+      {
+        "key": "umid_max",
+        "label": "Umidade máxima",
+        "type": "number",
+        "required": true,
+        "min": 0
+      },
+      {
+        "key": "chuva",
+        "label": "Chuva mm",
+        "type": "number",
+        "required": true,
+        "min": 0
+      },
+      {
+        "key": "prob_chuva",
+        "label": "Probabilidade %",
+        "type": "number",
+        "required": true,
+        "min": 0
+      },
+      {
+        "key": "vento",
+        "label": "Vento km/h",
+        "type": "number",
+        "required": true,
+        "min": 0
+      }
+    ],
+    "readonly": true,
+    "admin": false
+  },
+  {
+    "key": "risco_historico",
+    "label": "Histórico de risco",
+    "fields": [
+      {
+        "key": "codigo_talhao",
+        "label": "Talhão",
+        "type": "ref",
+        "required": true,
+        "ref": "talhoes"
+      },
+      {
+        "key": "emitido_em",
+        "label": "Emissão",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "data",
+        "label": "Data",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "percentual",
+        "label": "Índice %",
+        "type": "number",
+        "required": true,
+        "min": 0
+      },
+      {
+        "key": "modelo",
+        "label": "Modelo",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "readonly": true,
+    "admin": false
+  },
+  {
+    "key": "auditoria_api",
+    "label": "Auditoria da API",
+    "fields": [
+      {
+        "key": "usuario",
+        "label": "Usuário",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "metodo",
+        "label": "Método",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "rota",
+        "label": "Rota",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "data_hora",
+        "label": "Data/hora UTC",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "readonly": true,
+    "admin": true
+  },
+  {
+    "key": "perfis_risco",
+    "label": "Perfis agronômicos de risco",
+    "fields": [
+      {
+        "key": "cultura_id",
+        "label": "Cultura",
+        "type": "ref",
+        "required": true,
+        "ref": "culturas"
+      },
+      {
+        "key": "praga_id",
+        "label": "Praga",
+        "type": "ref",
+        "required": true,
+        "ref": "pragas"
+      },
+      {
+        "key": "fase",
+        "label": "Estágio fenológico",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "temp_min",
+        "label": "Temperatura favorável mínima (°C)",
+        "type": "number",
+        "required": true,
+        "min": -80,
+        "max": 70
+      },
+      {
+        "key": "temp_max",
+        "label": "Temperatura favorável máxima (°C)",
+        "type": "number",
+        "required": true,
+        "min": -80,
+        "max": 70
+      },
+      {
+        "key": "umidade_min",
+        "label": "Umidade favorável mínima (%)",
+        "type": "number",
+        "required": true,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "chuva_min",
+        "label": "Chuva favorável mínima (mm)",
+        "type": "number",
+        "required": true,
+        "min": 0
+      },
+      {
+        "key": "suscetibilidade",
+        "label": "Suscetibilidade (%)",
+        "type": "number",
+        "required": true,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "fase_risco",
+        "label": "Risco da fase (%)",
+        "type": "number",
+        "required": true,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "fonte",
+        "label": "Fonte técnica / justificativa",
+        "type": "textarea",
+        "required": true
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "sensores",
+    "label": "Registros de sensores",
+    "fields": [
+      {
+        "key": "talhao_id",
+        "label": "Talhão",
+        "type": "ref",
+        "required": true,
+        "ref": "talhoes"
+      },
+      {
+        "key": "instante",
+        "label": "Instante ISO 8601",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "sensor",
+        "label": "Identificação do sensor",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "variavel",
+        "label": "Variável",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "valor",
+        "label": "Valor",
+        "type": "number",
+        "required": true,
+        "min": -1000000000000.0
+      },
+      {
+        "key": "unidade",
+        "label": "Unidade",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "origem",
+        "label": "Origem da medição",
+        "type": "textarea",
+        "required": true
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "evidencias_ocorrencia",
+    "label": "Evidências de campo",
+    "fields": [
+      {
+        "key": "ocorrencia_id",
+        "label": "Ocorrência",
+        "type": "ref",
+        "required": true,
+        "ref": "ocorrencias_pragas"
+      },
+      {
+        "key": "data",
+        "label": "Data",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "latitude",
+        "label": "Latitude",
+        "type": "number",
+        "required": false,
+        "min": -90,
+        "max": 90
+      },
+      {
+        "key": "longitude",
+        "label": "Longitude",
+        "type": "number",
+        "required": false,
+        "min": -180,
+        "max": 180
+      },
+      {
+        "key": "imagem",
+        "label": "Fotografia",
+        "type": "image",
+        "required": false
+      },
+      {
+        "key": "descricao",
+        "label": "Descrição",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "indices_vegetacao",
+    "label": "NDVI — dados importados",
+    "fields": [
+      {
+        "key": "talhao_id",
+        "label": "Talhão",
+        "type": "ref",
+        "required": true,
+        "ref": "talhoes"
+      },
+      {
+        "key": "data",
+        "label": "Data",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "vermelho",
+        "label": "Reflectância no vermelho",
+        "type": "number",
+        "required": true,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "key": "infravermelho",
+        "label": "Reflectância no infravermelho próximo",
+        "type": "number",
+        "required": true,
+        "min": 0,
+        "max": 1
+      },
+      {
+        "key": "ndvi",
+        "label": "NDVI calculado",
+        "type": "number",
+        "required": false,
+        "min": -1,
+        "max": 1
+      },
+      {
+        "key": "fonte",
+        "label": "Origem e identificação da imagem/sensor",
+        "type": "textarea",
+        "required": true
+      }
+    ],
+    "readonly": false,
+    "admin": false
+  },
+  {
+    "key": "risco_detalhado_historico",
+    "label": "Histórico de risco agronômico",
+    "fields": [
+      {
+        "key": "producao_id",
+        "label": "Produção",
+        "type": "ref",
+        "required": true,
+        "ref": "producoes"
+      },
+      {
+        "key": "praga_id",
+        "label": "Praga",
+        "type": "ref",
+        "required": true,
+        "ref": "pragas"
+      },
+      {
+        "key": "emitido_em",
+        "label": "Emissão",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "data",
+        "label": "Data",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "indice",
+        "label": "Índice (%)",
+        "type": "number",
+        "required": true,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "key": "fonte",
+        "label": "Fonte",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "readonly": true,
+    "admin": false
+  }
+]
